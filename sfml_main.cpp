@@ -259,6 +259,10 @@ private:
         } else message = "You explore the store aisles.";
         rivalTurn();
     }
+
+    void interact() {
+        if (player.position == checkoutPosition()) {
+            if (!allPuzzlesSolved()) message = "Checkout locked: solve all five puzzles.";
             else if (customersRemaining() != 0) message = "Checkout locked: defeat every rival.";
             else { won = true; message = "You claimed the last copy!"; }
             return;
