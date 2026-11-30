@@ -616,16 +616,16 @@ private:
 			} else if (key == 'E') {
 				activePuzzle_ = -1;
 				message_ = "Puzzle closed. You can return to this station later.";
-			} else if (key == 'W' || input == UP_ARROW) {
+			} else if (input == UP_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(-1, 0);
-			} else if (key == 'S' || input == DOWN_ARROW) {
+			} else if (input == DOWN_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(1, 0);
 			} else if (input == LEFT_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(0, -1);
-			} else if (key == 'D' || input == RIGHT_ARROW) {
+			} else if (input == RIGHT_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(0, 1);
 			} else if (key == 'Q') {
