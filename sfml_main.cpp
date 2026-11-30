@@ -393,7 +393,7 @@ blocked:
 };
 
 int main() {
-    sf::RenderWindow window(sf::VideoMode(1120, 470), "The Last Copy - SFML", sf::Style::Titlebar | sf::Style::Close);
+    sf::RenderWindow window(sf::VideoMode(1120, 760), "The Last Copy - SFML", sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(60);
 
     sf::Font font;
