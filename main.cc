@@ -368,7 +368,8 @@ private:
 			return false;
 		}
 		for (const Customer& customer : customers_) {
-			if (&customer != &moving && !customer.isDefeated()
+			if (customer.position != moving.position
+				&& !customer.isDefeated()
 				&& customer.position == destination) {
 				return false;
 			}
