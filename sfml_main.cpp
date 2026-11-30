@@ -131,7 +131,7 @@ public:
                 } else {
                     int puzzleIndex = puzzleAt(position);
                     if (puzzleIndex >= 0) {
-                        char symbol = puzzles_[puzzleIndex].solved ? '!?'[0] : '?';
+                        char symbol = puzzles_[puzzleIndex].solved ? '!' : '?';
                         marker = sf::CircleShape(10.f); marker.setFillColor(sf::Color(255, 220, 60)); marker.setPosition(tile.getPosition() + sf::Vector2f(5.f, 5.f)); window.draw(marker);
                         drawText(window, font, std::string(1, symbol), tile.getPosition().x + 9.f, tile.getPosition().y + 5.f, 16, sf::Color::Black);
                     } else if (position == checkoutPosition()) {
