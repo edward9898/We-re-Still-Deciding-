@@ -19,6 +19,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <memory>
 
 using namespace std;
 
@@ -169,7 +170,7 @@ public:
 		  customers_{
 			  Customer("Speedrunner", 4, Position(4, 2)),
 			  Customer("Collector", 4, Position(12, 8)),
-			  Customer("Night Owl", 4, Position(20, 6))
+			  Customer("Night Owl", 4, Position(19, 6))
 		  },
 		  employees_{
 			  Employee{"Mara", Position(6, 2),
@@ -368,7 +369,7 @@ private:
 			return false;
 		}
 		for (const Customer& customer : customers_) {
-			if (&customer != &moving && !customer.isDefeated()
+			if (std::addressof(customer) != std::adressof(moving) && !customer.isDefeated()
 				&& customer.position == destination) {
 				return false;
 			}
