@@ -363,12 +363,12 @@ private:
 		return true;
 	}
 
-	bool customerCanEnter(const Position& destination, const Customer& moving) const {
+	bool customerCanEnter(const Position& destination, const Position& movingPosition) const {
 		if (!terrainPassable(destination)) {
 			return false;
 		}
 		for (const Customer& customer : customers_) {
-			if (customer.position != moving.position
+			if (customer.position != movingPosition
 				&& !customer.isDefeated()
 				&& customer.position == destination) {
 				return false;
@@ -523,7 +523,7 @@ private:
 				const Position next(current.position.row + direction.row,
 					current.position.col + direction.col);
 				if (!inside(next) || visited[next.row][next.col]
-					|| !customerCanEnter(next, customer)) {
+					|| !customerCanEnter(next, customer.position)) {
 					continue;
 				}
 
