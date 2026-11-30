@@ -168,14 +168,14 @@ public:
 		: terrain_(kRows, string(kCols, '.')),
 		  player_("Shopper", 14, Position(2, 2)),
 		  customers_{
-				  Customer("Speedrunner", 4, Position(4, 2)),
-				  Customer("Collector", 4, Position(12, 8)),
-				  Customer("Night Owl", 4, Position(20, 6))
+				  Customer("Speedrunner", 4, Position(3, 2)),
+				  Customer("Collector", 4, Position(11, 7)),
+				  Customer("Night Owl", 4, Position(11, 6))
 			  },
 			  employees_{
 				  Employee{"Mara", Position(6, 2),
 					  "The launch line wraps around the block. The checkout is at the southeast corner."},
-				  Employee{"Jo", Position(21, 9),
+				  Employee{"Jo", Position(9, 9),
 					  "I saw the last copy go to the checkout counter. Clear the rivals and solve the clues first."}
 			  },
 		  puzzles_{
@@ -187,15 +187,15 @@ public:
 				  "Two controllers cost $25 each. A game costs $50. What is the total?",
 				  "Add both controllers to the price of the game.", 'B',
 				  array<string, 3>{{"$75", "$100", "$125"}}),
-			  Puzzle("Fast Clock", Position(20, 3),
+			  Puzzle("Fast Clock", Position(11, 12),
 				  "A clock is 15 minutes fast. It says 9:00. What is the actual time?",
 				  "A fast clock is ahead of the actual time.", 'C',
 				  array<string, 3>{{"9:15", "9:00", "8:45"}}),
-			  Puzzle("Mislabelled Boxes", Position(3, 8),
+			  Puzzle("Mislabelled Boxes", Position(3, 7),
 				  "Three boxes say RED, BLUE, and RED + BLUE. Every label is wrong. Which box do you inspect first?",
 				  "The box labelled RED + BLUE cannot contain a mixture.", 'A',
 				  array<string, 3>{{"RED + BLUE", "RED", "BLUE"}}),
-			  Puzzle("Keyboard Key", Position(20, 8),
+			  Puzzle("Keyboard Key", Position(9, 7),
 				  "I have keys but no locks, space but no room, and you can enter but not leave. What am I?",
 				  "You are using one to send your answer.", 'B',
 				  array<string, 3>{{"A cash register", "A keyboard", "A shop door"}})
