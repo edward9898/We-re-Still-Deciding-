@@ -6,6 +6,10 @@ A GTA 6-inspired roleplaying game where the player enters a store competing agai
 
 The player must explore the store, solve five puzzles, and defeat competing customers to win.
 
+### Browser Prototype (`index.html`)
+
+The browser game presents the store in a first-person perspective with an overhead map as a route reference. Use W/S to move, A/D to strafe, and the left/right arrows to turn; clicking the scene enables mouse-look. Procedural canvas textures render the tiled floor, acoustic ceiling, cinderblock walls, retail shelving, and fixtures without a graphics library. The game crops the poster artwork in `assets/posters/gta6 posters.jfif` into hanging banners and framed wall posters, with generated art as a fallback. Store boundaries, merchandise racks, and rival customers block movement.
+
 ## Team Members and Responsibilities
 
 ### Eddie
