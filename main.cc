@@ -4,6 +4,7 @@
 //Extra Credit:
 //URL to cover art and music:
 
+// AI-GENERATED CODE START
 // AI-generated section: Integrated terminal game, The Last Copy.
 #include "/public/read.h"
 #include "/public/colors.h"
@@ -816,3 +817,4 @@ int main() {
 	game.run();
 	return 0;
 }
+// AI-GENERATED CODE END
