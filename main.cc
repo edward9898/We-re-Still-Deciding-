@@ -622,7 +622,7 @@ private:
 			} else if (key == 'S' || input == DOWN_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(1, 0);
-			} else if (key == 'A' || input == LEFT_ARROW) {
+			} else if (input == LEFT_ARROW) {
 				activePuzzle_ = -1;
 				movePlayer(0, -1);
 			} else if (key == 'D' || input == RIGHT_ARROW) {
