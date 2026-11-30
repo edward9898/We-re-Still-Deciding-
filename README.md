@@ -66,3 +66,17 @@ The player must explore the store, solve five puzzles, and defeat competing cust
 - Five puzzles
 - Competing customers
 - Last-copy objective
+
+## SFML desktop version
+
+The original terminal implementation remains in `main.cc`. The SFML implementation is in `sfml_main.cpp`.
+
+Install SFML 2.5 or newer, then configure and build:
+
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\Debug\TheLastCopy.exe
+```
+
+Controls: WASD or arrow keys move, `E` interacts, `Space` attacks, `I` toggles inventory, `U` uses a first-aid kit, and `A/B/C` answer puzzles.
