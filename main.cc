@@ -368,7 +368,7 @@ private:
 			return false;
 		}
 		for (const Customer& customer : customers_) {
-			if (std::addressof(customer) != std::adressof(moving) && !customer.isDefeated()
+			if (&customer != &moving && !customer.isDefeated()
 				&& customer.position == destination) {
 				return false;
 			}
