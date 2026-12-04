@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101311">
+  <title>Last Copy — Launch Night</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #090d18;
+      color: #f5f2ff;
+      font-synthesis: none;
+      --muted: #a7a5bc;
+      --panel: #111526;
+      --line: #303348;
+      --lime: #d7ff70;
+      --pink: #ff477e;
+      --cyan: #36ebff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 85% 0%, #401c4d66 0, transparent 35rem),
+        radial-gradient(ellipse at 8% 68%, #0c697355 0, transparent 32rem),
+        #090d18;
+    }
+
+    button { font: inherit; }
+
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 28px 22px 40px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+    .night { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 16px 0 5px; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em; line-height: 1; }
+    .intro { margin: 0; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; margin-top: 24px; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: #111526eF; box-shadow: 0 14px 40px #0005; }
+    .store-card { padding: 18px; }
+    .store-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .store-head h2, .side h2 { margin: 0; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+    .open-sign { color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    .view-wrap { position: relative; overflow: hidden; border: 1px solid #36ebff55; border-radius: 12px; background: #080d18; box-shadow: 0 0 24px #36ebff12; }
+    #first-person-view { display: block; width: 100%; aspect-ratio: 16 / 8.5; }
+    .view-hud { position: absolute; inset: 12px 14px auto; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; color: #e6fbff; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-shadow: 0 1px 5px #000; text-transform: uppercase; }
+    .view-hud span:last-child { color: var(--pink); text-align: right; }
+    .view-reticle { position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; border: 1px solid #d7ff70aa; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    .view-reticle::before, .view-reticle::after { position: absolute; content: ""; background: #d7ff70aa; }
+    .view-reticle::before { top: 8px; left: -5px; width: 26px; height: 1px; }
+    .view-reticle::after { top: -5px; left: 8px; width: 1px; height: 26px; }
+    .view-help { margin: 8px 0 12px; color: var(--muted); font-size: 11px; }
+    .view-help b { color: var(--cyan); }
+    .asset-notice { color: #ffb4c7; }
+    .map-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .map {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(38px, 1fr));
+      gap: 5px;
+      width: 100%;
+      min-width: 440px;
+      padding: 8px;
+      border: 1px solid #29312b;
+      border-radius: 12px;
+      background: #0b111c;
+    }
+    .tile {
+      position: relative;
+      display: grid;
+      min-height: 48px;
+      place-items: center;
+      border: 1px solid #293348;
+      border-radius: 8px;
+      background: #1a2030;
+      color: #f3f0e8;
+      cursor: pointer;
+      transition: background .12s, transform .12s, border-color .12s;
+    }
+    .tile:hover:enabled { transform: translateY(-2px); border-color: #687752; }
+    .tile:focus-visible, .action:focus-visible, .choice:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+    .tile:disabled { cursor: default; }
+    .tile.wall { border-color: #303348; background: #303348; }
+    .tile.shelf { border-color: #73405a; background: #382238; color: #ffc0d3; }
+    .tile.puzzle { border-color: #705522; color: var(--lime); background: #36311f; }
+    .tile.puzzle.done { border-color: #26717a; background: #17333a; }
+    .tile.enemy { border-color: #8c345b; background: #382037; color: var(--pink); }
+    .tile.player { border-color: var(--lime); background: #35451f; color: var(--lime); box-shadow: inset 0 0 0 1px #d3f36b55; }
+    .tile.checkout { border-color: #24727d; background: #15353c; color: var(--cyan); }
+    .tile.medkit { border-color: #315a76; background: #203044; color: #83d8ff; }
+    .tile .mark { font-size: 19px; line-height: 1; }
+    .tile .number { position: absolute; right: 3px; bottom: 2px; min-width: 13px; border-radius: 6px; background: #612e37; color: #fff1f2; font-size: 9px; font-weight: 800; line-height: 13px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+    .legend span { white-space: nowrap; }
+    .legend b { padding-right: 4px; color: var(--lime); }
+    .status-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;     background: #0e121f; }
+    .stat-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .stat-value { margin-top: 6px; font-size: 16px; font-weight: 750; }
+    .hearts { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--pink); letter-spacing: .1em; }
+    .heart-count { color: #f3f0e8; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .side .card { padding: 17px; }
+    .side h2 { margin-bottom: 12px; }
+    .message { min-height: 55px; margin: 0; color: #c3cbc4; font-size: 13px; line-height: 1.5; }
+    .question { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+    .choices { display: grid; gap: 7px; }
+    .choice, .action {
+      width: 100%;
+      border: 1px solid #3c473e;
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #222a23;
+      color: #f3f0e8;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .12s, background .12s;
+    }
+    .choice:hover, .action:hover { border-color: #849a55; background: #2a3427; }
+    .choice { font-size: 12px; }
+    .choice:disabled, .action:disabled { cursor: default; opacity: .48; }
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 156px; margin: 0 auto 13px; }
+    .controls button { min-height: 38px; padding: 0; text-align: center; }
+    .controls .up { grid-column: 2; }
+    .controls .left { grid-column: 1; grid-row: 2; }
+    .controls .down { grid-column: 2; grid-row: 2; }
+    .controls .right { grid-column: 3; grid-row: 2; }
+    .action { text-align: center; font-size: 12px; font-weight: 750; }
+    .action + .action { margin-top: 7px; }
+    .action.primary { border-color: #7e9644; background: #303c20; color: var(--lime); }
+    .log { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .log li { border-left: 2px solid #596641; padding-left: 9px; color: #bbc3bc; font-size: 11px; line-height: 1.4; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #080b09d9;
+      text-align: center;
+    }
+    .overlay[hidden] { display: none; }
+    .result { max-width: 440px; padding: 30px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 24px 80px #0009; }
+    .result h2 { margin: 0 0 10px; color: var(--lime); font-size: 30px; }
+    .result p { color: var(--muted); line-height: 1.6; }
+    .result .action { margin-top: 12px; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { display: grid; grid-template-columns: 1fr 1fr; }
+      .side .card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 20px 12px 28px; }
+      .store-card { padding: 12px; }
+      .side { grid-template-columns: 1fr; }
+      .side .card:last-child { grid-column: auto; }
+      .tile { min-height: 42px; }
+      .status-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="topline">
+        <div class="brand">Vice City Games · Launch Night</div>
+        <div class="night">Doors open · 11:59 PM</div>
+      </div>
+      <h1>LAST COPY</h1>
+      <p class="intro">Miami '80s neon meets a next-gen midnight launch. Five clues, three rivals, one last copy.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card store-card" aria-label="First-person store environment and map">
+        <div class="store-head">
+          <h2>Neon Vice · first-person view</h2>
+          <span class="open-sign">● OPEN</span>
+        </div>
+        <div class="view-wrap">
+          <canvas id="first-person-view" width="960" height="510" tabindex="0" role="img" aria-label="First-person view inside a neon-lit Miami game store"></canvas>
+          <div class="view-hud"><span>Vice City · Launch Night 1986 / 2026</span><span id="view-location">Store entrance</span></div>
+          <span class="view-reticle" aria-hidden="true"></span>
+        </div>
+        <p class="view-help"><b>W/S</b> move · <b>A/D</b> strafe · <b>←/→</b> turn · click view for mouse look · <b>E</b> interact · <b>Space</b> shove. Shelves and shoppers block your path.</p>
+        <p class="view-help asset-notice" id="poster-status" role="status" hidden></p>
+        <div class="store-head"><h2>Store map · collision layout</h2><span class="open-sign">RACKS + SHOPPERS ARE SOLID</span></div>
+        <div class="map-wrap"><div class="map" id="map" role="grid" aria-label="Interactive overhead store map"></div></div>
+        <div class="legend" aria-label="Map legend">
+          <span><b>●</b>You</span><span><b>◆</b>Puzzle</span><span><b>▲</b>Rival</span>
+          <span><b>▰</b>Shelves</span><span><b>▣</b>Checkout</span>
+        </div>
+        <div class="status-row">
+          <div class="stat"><div class="stat-label">Health</div><div class="stat-value" id="health">Loading…</div></div>
+          <div class="stat"><div class="stat-label">Clues found</div><div class="stat-value" id="clues">0 / 5</div></div>
+          <div class="stat"><div class="stat-label">Rivals left</div><div class="stat-value" id="rivals-left">3</div></div>
+          <div class="stat"><div class="stat-label">Attack damage</div><div class="stat-value" id="attack-damage">—</div></div>
+          <div class="stat"><div class="stat-label">Position</div><div class="stat-value" id="position">—</div></div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Game controls and status">
+        <section class="card">
+          <h2>Mission objective</h2>
+          <p class="message" id="objective">Solve all five floor puzzles and send the three rivals home. Then head to checkout for the last GTA VI copy.</p>
+          <p class="hint message" id="message" aria-live="polite">Doors are open. Make your move.</p>
+        </section>
+        <section class="card" id="puzzle-card">
+          <h2 id="puzzle-title">Puzzle station</h2>
+          <p class="question" id="question">Move onto a glowing ◆ tile, then interact to inspect its puzzle.</p>
+          <div class="choices" id="choices"></div>
+          <p class="hint" id="puzzle-hint">Solve all five puzzles and clear the rivals before checking out.</p>
+        </section>
+        <section class="card">
+          <h2>Controls</h2>
+          <div class="controls" aria-label="Movement controls">
+            <button class="action up" data-fps="forward" aria-label="Move forward">W</button>
+            <button class="action left" data-fps="left" aria-label="Strafe left">A</button>
+            <button class="action down" data-fps="backward" aria-label="Move backward">S</button>
+            <button class="action right" data-fps="right" aria-label="Strafe right">D</button>
+          </div>
+          <button class="action" data-turn="-1" aria-label="Turn left">← Turn left</button>
+          <button class="action" data-turn="1" aria-label="Turn right">Turn right →</button>
+          <button class="action primary" id="interact">E · Interact</button>
+          <button class="action" id="attack">Space · Shove rival</button>
+          <p class="hint">Use the first-person view to navigate. Shelves, fixtures, and rival shoppers have solid collisions; use the overhead map if you need a route overview.</p>
+        </section>
+        <section class="card">
+          <h2>Store radio</h2>
+          <ul class="log" id="log" aria-live="polite"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="result">
+      <h2 id="result-title"></h2>
+      <p id="result-text"></p>
+      <button class="action primary" id="restart">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const width = 10;
+      const height = 8;
+      const walls = new Set(["3,2", "4,2", "6,2", "3,4", "5,4", "6,4", "4,5"]);
+      const puzzleLocations = ["Aisle 1", "Aisle 2", "Aisle 3", "Aisle 4", "Checkout Counter"];
+      const puzzleCoordinates = {
+        "Aisle 1": { x: 2, y: 1 },
+        "Aisle 2": { x: 5, y: 1 },
+        "Aisle 3": { x: 8, y: 2 },
+        "Aisle 4": { x: 2, y: 4 },
+        "Checkout Counter": { x: 8, y: 6 }
+      };
+      let puzzles = null;
+      const initialRivals = [
+        { x: 4, y: 3, name: "Speedrunner", hp: 20 },
+        { x: 7, y: 3, name: "Collector", hp: 20 },
+        { x: 4, y: 6, name: "Night Owl", hp: 20 }
+      ];
+      let player;
+      let rivals;
+      let solved;
+      let selectedPuzzle = -1;
+      let gameOver = false;
+      let medkitUsed;
+      let logItems = [];
+      let mouseLook = 0;
+
+      const map = document.getElementById("map");
+      const view = document.getElementById("first-person-view");
+      const viewContext = view.getContext("2d");
+      const message = document.getElementById("message");
+      const objective = document.getElementById("objective");
+      const question = document.getElementById("question");
+      const choices = document.getElementById("choices");
+      const puzzleTitle = document.getElementById("puzzle-title");
+      const puzzleHint = document.getElementById("puzzle-hint");
+      const overlay = document.getElementById("overlay");
+
+      function key(x, y) { return x + "," + y; }
+      function inside(x, y) { return x >= 0 && y >= 0 && x < width && y < height; }
+      function passable(x, y) {
+        return inside(x, y) && x > 0 && y > 0 && x < width - 1 && y < height - 1 && !walls.has(key(x, y));
+      }
+      function setMessage(text) { message.textContent = text; }
+      function facingDirection() {
+        return [[0, -1], [1, 0], [0, 1], [-1, 0]][player.facing];
+      }
+
+      function makeCanvas(widthPx, heightPx) {
+        const canvas = document.createElement("canvas");
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        return canvas;
+      }
+
+      function makePoster(title, subtitle, colors, widthPx, heightPx) {
+        widthPx = widthPx || 256;
+        heightPx = heightPx || 320;
+        const canvas = makeCanvas(widthPx, heightPx);
+        const context = canvas.getContext("2d");
+        if (widthPx / heightPx > 2) {
+          const banner = context.createLinearGradient(0, 0, widthPx, heightPx);
+          banner.addColorStop(0, colors[0]);
+          banner.addColorStop(0.52, "#322348");
+          banner.addColorStop(1, colors[1]);
+          context.fillStyle = banner;
+          context.fillRect(0, 0, widthPx, heightPx);
+          context.fillStyle = "#ffcf8a";
+          context.beginPath();
+          context.arc(widthPx * 0.2, heightPx * 0.55, heightPx * 0.34, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#171b28";
+          for (let index = 0; index < 12; index++) {
+            context.fillRect(index * widthPx / 11, heightPx * (0.62 + (index % 3) * 0.06), widthPx / 16, heightPx);
+          }
+          context.textAlign = "center";
+          context.fillStyle = "#fff6ee";
+          context.shadowColor = colors[1];
+          context.shadowBlur = 12;
+          context.font = "900 " + Math.floor(heightPx * 0.36) + "px Segoe UI, sans-serif";
+          context.fillText("GTA VI", widthPx * 0.64, heightPx * 0.48);
+          context.shadowBlur = 0;
+          context.fillStyle = "#fff6ee";
+          context.font = "800 " + Math.floor(heightPx * 0.15) + "px Segoe UI, sans-serif";
+          context.fillText(subtitle, widthPx * 0.64, heightPx * 0.76);
+          return canvas;
+        }
+        context.scale(widthPx / 256, heightPx / 320);
+        const sky = context.createLinearGradient(0, 0, 180, 320);
+        sky.addColorStop(0, colors[0]);
+        sky.addColorStop(0.55, "#202039");
+        sky.addColorStop(1, colors[1]);
+        context.fillStyle = sky;
+        context.fillRect(0, 0, 256, 320);
+        context.fillStyle = "#ffcf8a";
+        context.globalAlpha = 0.9;
+        context.beginPath();
+        context.arc(180, 120, 58, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = 1;
+        for (let index = 0; index < 8; index++) {
+          context.fillStyle = "#24243a";
+          context.fillRect(index * 38 - 8, 205 - (index % 3) * 18, 30, 115);
+          context.fillStyle = colors[index % 2];
+          for (let windowY = 218; windowY < 310; windowY += 24) {
+            context.fillRect(index * 38, windowY - (index % 3) * 18, 4, 8);
+          }
+        }
+        context.strokeStyle = "#10121f";
+        context.lineWidth = 5;
+        context.beginPath();
+        context.moveTo(38, 242);
+        context.lineTo(53, 142);
+        context.lineTo(31, 166);
+        context.moveTo(51, 153);
+        context.lineTo(77, 160);
+        context.moveTo(50, 153);
+        context.lineTo(40, 127);
+        context.stroke();
+        context.fillStyle = "#10121f";
+        context.fillRect(20, 286, 216, 34);
+        context.textAlign = "center";
+        context.shadowColor = colors[1];
+        context.shadowBlur = 14;
+        context.fillStyle = "#fff6ee";
+        context.font = "900 29px Segoe UI, sans-serif";
+        context.fillText("GTA VI", 128, 45);
+        context.shadowBlur = 0;
+        context.fillStyle = colors[0];
+        context.font = "800 15px Segoe UI, sans-serif";
+        context.fillText(title, 128, 69);
+        context.fillStyle = "#fff6ee";
+        context.font = "700 10px Segoe UI, sans-serif";
+        context.fillText(subtitle, 128, 307);
+        return canvas;
+      }
+
+      const posterAssets = [
+        { title: "PRE-ORDER NOW", subtitle: "MIDNIGHT LAUNCH", colors: ["#39d8ef", "#f33c75"], crop: [72, 76, 1225, 1192], width: 256, height: 300 },
+        { title: "FALL 2027", subtitle: "THE CITY NEVER SLEEPS", colors: ["#ed4e85", "#281f53"], crop: [1268, 76, 983, 827], width: 256, height: 216 },
+        { title: "VICE CITY", subtitle: "LAUNCH NIGHT · 11:59 PM", colors: ["#ff477e", "#36b9d1"], crop: [72, 1329, 1267, 392], width: 320, height: 100 },
+        { title: "PRE-ORDER NOW", subtitle: "GTA VI", colors: ["#39d8ef", "#f33c75"], crop: [1422, 985, 704, 736], width: 256, height: 256 }
+      ].map(function (asset) {
+        asset.canvas = makePoster(asset.title, asset.subtitle, asset.colors, asset.width, asset.height);
+        return asset;
+      });
+
+      function noiseTexture(context, widthPx, heightPx, count, seed) {
+        let value = seed;
+        function random() {
+          value = (value * 1664525 + 1013904223) >>> 0;
+          return value / 4294967296;
+        }
+        for (let index = 0; index < count; index++) {
+          const x = Math.floor(random() * widthPx);
+          const y = Math.floor(random() * heightPx);
+          const size = 1 + Math.floor(random() * 3);
+          context.fillStyle = random() > 0.5 ? "rgba(255,255,255,.055)" : "rgba(0,0,0,.14)";
+          context.fillRect(x, y, size, size);
+        }
+      }
+
+      function makeFloorTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#35383a";
+        context.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 64) {
+          for (let x = 0; x < 256; x += 64) {
+            const shade = ((x + y) / 64) % 2 ? "#3a3b3c" : "#343738";
+            context.fillStyle = shade;
+            context.fillRect(x + 2, y + 2, 60, 60);
+            const sheen = context.createLinearGradient(x, y, x + 64, y + 64);
+            sheen.addColorStop(0, "rgba(255,255,255,.065)");
+            sheen.addColorStop(0.45, "rgba(255,255,255,0)");
+            sheen.addColorStop(1, "rgba(0,0,0,.11)");
+            context.fillStyle = sheen;
+            context.fillRect(x + 2, y + 2, 60, 60);
+            context.fillStyle = "rgba(7,12,16,.48)";
+            context.fillRect(x, y, 64, 2);
+            context.fillRect(x, y, 2, 64);
+          }
+        }
+        noiseTexture(context, 256, 256, 2200, 813);
+        context.strokeStyle = "rgba(8,12,16,.45)";
+        context.lineWidth = 1;
+        for (let index = 0; index < 26; index++) {
+          const x = (index * 47) % 256;
+          const y = (index * 71) % 256;
+          context.beginPath();
+          context.moveTo(x, y);
+          context.lineTo(x + 4 + index % 8, y + 1 + index % 3);
+          context.stroke();
+        }
+        return canvas;
+      }
+
+      function makeCeilingTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#20272b";
+        context.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 64) {
+          for (let x = 0; x < 256; x += 64) {
+            context.fillStyle = "#343b3e";
+            context.fillRect(x + 2, y + 2, 60, 60);
+            context.fillStyle = "rgba(0,0,0,.2)";
+            for (let dotY = y + 9; dotY < y + 58; dotY += 8) {
+              for (let dotX = x + 9; dotX < x + 58; dotX += 8) {
+                context.fillRect(dotX, dotY, 1, 1);
+              }
+            }
+            context.fillStyle = "#111719";
+            context.fillRect(x, y, 64, 2);
+            context.fillRect(x, y, 2, 64);
+          }
+        }
+        context.save();
+        context.shadowColor = "#e9f4f4";
+        context.shadowBlur = 14;
+        for (const fixture of [[32, 32], [160, 96], [96, 224], [224, 224]]) {
+          context.fillStyle = "#f3f5e9";
+          context.fillRect(fixture[0] - 25, fixture[1] - 5, 50, 10);
+          context.fillStyle = "rgba(255,255,255,.55)";
+          context.fillRect(fixture[0] - 25, fixture[1] - 7, 50, 2);
+        }
+        context.restore();
+        context.strokeStyle = "#111719";
+        context.lineWidth = 6;
+        context.beginPath();
+        context.moveTo(0, 18);
+        context.lineTo(256, 18);
+        context.moveTo(18, 0);
+        context.lineTo(18, 256);
+        context.stroke();
+        context.strokeStyle = "#687278";
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(0, 15);
+        context.lineTo(256, 15);
+        context.moveTo(15, 0);
+        context.lineTo(15, 256);
+        context.stroke();
+        noiseTexture(context, 256, 256, 900, 91);
+        return canvas;
+      }
+
+      function makeWallTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#34383c";
+        context.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 32) {
+          const offset = (y / 32) % 2 ? 32 : 0;
+          context.strokeStyle = "#22282c";
+          context.lineWidth = 2;
+          context.beginPath();
+          context.moveTo(0, y);
+          context.lineTo(256, y);
+          context.stroke();
+          for (let x = -64 + offset; x < 256; x += 64) {
+            context.strokeStyle = "#262c30";
+            context.beginPath();
+            context.moveTo(x, y);
+            context.lineTo(x, y + 32);
+            context.stroke();
+            context.fillStyle = "#3b4042";
+            context.fillRect(x + 3, y + 3, 58, 26);
+          }
+        }
+        noiseTexture(context, 256, 256, 1800, 433);
+        context.fillStyle = "#25343a";
+        context.fillRect(0, 6, 256, 5);
+        context.fillStyle = "#32838b";
+        context.fillRect(0, 11, 256, 2);
+        context.fillStyle = "#7e294b";
+        context.fillRect(0, 15, 256, 2);
+        return canvas;
+      }
+
+      function makeShelfTexture(endcap) {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = endcap ? "#21262a" : "#1d2529";
+        context.fillRect(0, 0, 256, 256);
+        context.fillStyle = endcap ? "#b83258" : "#174f7a";
+        context.fillRect(0, 6, 256, 30);
+        context.fillStyle = "#f4f1e9";
+        context.font = "800 14px Segoe UI, sans-serif";
+        context.textAlign = "center";
+        context.fillText(endcap ? "NEW RELEASES" : "PS5  /  XBOX", 128, 26);
+        for (let row = 0; row < 3; row++) {
+          const y = 45 + row * 66;
+          for (let column = 0; column < 12; column++) {
+            const x = 5 + column * 20;
+            const caseColor = ["#245ec2", "#2f9d65", "#682c89", "#bd552f", "#1a7890", "#a33457"][(column + row * 2) % 6];
+            context.fillStyle = "#101619";
+            context.fillRect(x, y, 17, 47);
+            context.fillStyle = caseColor;
+            context.fillRect(x + 2, y + 2, 13, 43);
+            context.fillStyle = column % 2 ? "#36ebff" : "#68d784";
+            context.fillRect(x + 2, y + 2, 13, 6);
+            context.fillStyle = "rgba(255,255,255,.78)";
+            context.fillRect(x + 4, y + 15 + (column % 3) * 3, 9, 2);
+            context.fillRect(x + 4, y + 21 + (column % 2) * 4, 6, 2);
+          }
+          context.fillStyle = "#79848a";
+          context.fillRect(0, y + 48, 256, 7);
+          context.fillStyle = "#a8b0b3";
+          context.fillRect(0, y + 48, 256, 2);
+          context.fillStyle = "#12181b";
+          context.fillRect(9, y + 55, 7, 11);
+          context.fillRect(240, y + 55, 7, 11);
+        }
+        context.fillStyle = "#36ebff";
+        context.fillRect(0, 246, 256, 2);
+        noiseTexture(context, 256, 256, 500, endcap ? 71 : 317);
+        return canvas;
+      }
+
+      function makeKioskTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        const body = context.createLinearGradient(0, 0, 256, 0);
+        body.addColorStop(0, "#161c21");
+        body.addColorStop(0.5, "#3b2932");
+        body.addColorStop(1, "#161c21");
+        context.fillStyle = body;
+        context.fillRect(0, 0, 256, 256);
+        context.fillStyle = "#171b20";
+        context.fillRect(18, 18, 220, 178);
+        context.strokeStyle = "#d74372";
+        context.lineWidth = 5;
+        context.strokeRect(18, 18, 220, 178);
+        context.fillStyle = "#39d8ef";
+        context.fillRect(31, 34, 194, 7);
+        context.fillStyle = "#f8f2ea";
+        context.textAlign = "center";
+        context.font = "900 28px Segoe UI, sans-serif";
+        context.fillText("GTA VI", 128, 94);
+        context.fillStyle = "#ff477e";
+        context.font = "900 19px Segoe UI, sans-serif";
+        context.fillText("PRE-ORDER NOW", 128, 131);
+        context.fillStyle = "#d7ff70";
+        context.font = "700 12px Segoe UI, sans-serif";
+        context.fillText("MIDNIGHT LAUNCH", 128, 162);
+        context.fillStyle = "#77848a";
+        context.fillRect(45, 205, 166, 12);
+        context.fillStyle = "#a7adb0";
+        context.fillRect(55, 219, 10, 37);
+        context.fillRect(191, 219, 10, 37);
+        return canvas;
+      }
+
+      function makeStorefrontTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#262d33";
+        context.fillRect(0, 0, 256, 256);
+        context.fillStyle = "#101b27";
+        context.fillRect(12, 38, 232, 198);
+        const glass = context.createLinearGradient(0, 38, 0, 236);
+        glass.addColorStop(0, "#20364a");
+        glass.addColorStop(1, "#101c29");
+        context.fillStyle = glass;
+        context.fillRect(18, 44, 220, 186);
+        context.fillStyle = "rgba(89,210,229,.13)";
+        context.beginPath();
+        context.moveTo(28, 230);
+        context.lineTo(110, 44);
+        context.lineTo(153, 44);
+        context.lineTo(70, 230);
+        context.fill();
+        context.fillStyle = "#0e151c";
+        context.fillRect(122, 44, 4, 186);
+        context.strokeStyle = "#70818a";
+        context.lineWidth = 3;
+        context.strokeRect(12, 38, 232, 198);
+        context.save();
+        context.shadowColor = "#ff273d";
+        context.shadowBlur = 18;
+        context.strokeStyle = "#ff3449";
+        context.lineWidth = 3;
+        context.strokeRect(78, 8, 100, 34);
+        context.fillStyle = "#ff4252";
+        context.textAlign = "center";
+        context.font = "900 22px Segoe UI, sans-serif";
+        context.fillText("OPEN", 128, 33);
+        context.restore();
+        return canvas;
+      }
+
+      function makeExitTexture() {
+        const canvas = makeCanvas(256, 256);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#30363a";
+        context.fillRect(0, 0, 256, 256);
+        context.fillStyle = "#121719";
+        context.fillRect(48, 22, 160, 234);
+        const door = context.createLinearGradient(48, 0, 208, 0);
+        door.addColorStop(0, "#485257");
+        door.addColorStop(0.12, "#252d31");
+        door.addColorStop(0.88, "#30383c");
+        door.addColorStop(1, "#596267");
+        context.fillStyle = door;
+        context.fillRect(55, 72, 146, 177);
+        context.strokeStyle = "#899195";
+        context.lineWidth = 2;
+        context.strokeRect(65, 81, 126, 158);
+        context.fillStyle = "#d9e3da";
+        context.fillRect(175, 158, 5, 25);
+        context.fillStyle = "#10201b";
+        context.fillRect(65, 25, 126, 37);
+        context.fillStyle = "#e9505e";
+        context.textAlign = "center";
+        context.font = "900 22px Segoe UI, sans-serif";
+        context.fillText("EXIT", 128, 51);
+        return canvas;
+      }
+
+      function makePosterWallTexture(posterCanvas) {
+        const canvas = makeWallTexture();
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#11161a";
+        context.fillRect(42, 48, 172, 168);
+        context.drawImage(posterCanvas, 50, 55, 156, 151);
+        context.strokeStyle = "#9ca4a5";
+        context.lineWidth = 5;
+        context.strokeRect(42, 48, 172, 168);
+        context.fillStyle = "#e4ecea";
+        context.fillRect(51, 45, 154, 3);
+        return canvas;
+      }
+
+      const textures = {
+        floor: makeFloorTexture(),
+        ceiling: makeCeilingTexture(),
+        wall: makeWallTexture(),
+        shelf: makeShelfTexture(false),
+        endcap: makeShelfTexture(true),
+        kiosk: makeKioskTexture(),
+        storefront: makeStorefrontTexture(),
+        exit: makeExitTexture(),
+        rightPosterA: makePosterWallTexture(posterAssets[0].canvas),
+        rightPosterB: makePosterWallTexture(posterAssets[1].canvas)
+      };
+      const texturePixels = {
+        floor: textures.floor.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, 256, 256).data,
+        ceiling: textures.ceiling.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, 256, 256).data
+      };
+
+      function loadPosterImages() {
+        const status = document.getElementById("poster-status");
+        const image = new Image();
+        image.onload = function () {
+          posterAssets.forEach(function (poster) {
+            const context = poster.canvas.getContext("2d");
+            context.clearRect(0, 0, poster.canvas.width, poster.canvas.height);
+            context.drawImage(
+              image,
+              poster.crop[0], poster.crop[1], poster.crop[2], poster.crop[3],
+              0, 0, poster.canvas.width, poster.canvas.height
+            );
+          });
+          textures.rightPosterA = makePosterWallTexture(posterAssets[0].canvas);
+          textures.rightPosterB = makePosterWallTexture(posterAssets[1].canvas);
+          status.hidden = true;
+          status.textContent = "";
+          if (player) renderView();
+        };
+        image.onerror = function () {
+          status.hidden = false;
+          status.textContent = "Could not load assets/posters/gta6 posters.jfif. Showing original generated launch artwork.";
+        };
+        image.src = "assets/posters/gta6%20posters.jfif";
+      }
+
+      function renderView() {
+        if (!player) return;
+        const widthPx = view.width;
+        const heightPx = view.height;
+        const roomHeight = 2.8;
+        const eyeHeight = 1.58;
+        const focal = heightPx / (2 * Math.tan(Math.PI / 6));
+        const horizon = Math.floor(heightPx * (1 - eyeHeight / roomHeight));
+        const direction = facingDirection();
+        const plane = { x: -direction[1] * 0.66, y: direction[0] * 0.66 };
+        const posX = player.x + 0.5;
+        const posY = player.y + 0.5;
+        const background = viewContext.createImageData(widthPx, heightPx);
+        const pixels = background.data;
+        const floorPixels = texturePixels.floor;
+        const ceilingPixels = texturePixels.ceiling;
+        const lightPositions = [[2.5, 1.5], [5.5, 1.5], [7.5, 2.5], [2.5, 4.5], [5.5, 5.5], [7.5, 5.5]];
+        for (let screenY = 0; screenY < heightPx; screenY++) {
+          const isCeiling = screenY < horizon;
+          const planeDistance = isCeiling
+            ? (roomHeight - eyeHeight) * focal / Math.max(1, horizon - screenY)
+            : eyeHeight * focal / Math.max(1, screenY - horizon);
+          const textureData = isCeiling ? ceilingPixels : floorPixels;
+          const worldScale = isCeiling ? 58 : 66;
+          const cameraHeight = screenY;
+          for (let screenX = 0; screenX < widthPx; screenX++) {
+            const camera = (2 * screenX) / widthPx - 1;
+            const rayX = direction[0] + plane.x * camera;
+            const rayY = direction[1] + plane.y * camera;
+            const worldX = posX + rayX * planeDistance;
+            const worldY = posY + rayY * planeDistance;
+            const textureX = Math.floor(worldX * worldScale) & 255;
+            const textureY = Math.floor(worldY * worldScale) & 255;
+            const textureIndex = (textureY * 256 + textureX) * 4;
+            let illumination = isCeiling ? 0.58 : 0.36;
+            if (!isCeiling) {
+              for (let light = 0; light < lightPositions.length; light++) {
+                const deltaX = worldX - lightPositions[light][0];
+                const deltaY = worldY - lightPositions[light][1];
+                illumination += 0.34 / (1 + (deltaX * deltaX + deltaY * deltaY) * 0.7);
+              }
+            }
+            illumination = Math.min(isCeiling ? 1.08 : 1.18, illumination);
+            const fog = 1 - Math.exp(-planeDistance * planeDistance * 0.0024);
+            const pixelIndex = (cameraHeight * widthPx + screenX) * 4;
+            for (let channel = 0; channel < 3; channel++) {
+              const fogColor = channel === 0 ? 13 : channel === 1 ? 20 : 29;
+              pixels[pixelIndex + channel] =
+                textureData[textureIndex + channel] * illumination * (1 - fog) + fogColor * fog;
+            }
+            pixels[pixelIndex + 3] = 255;
+          }
+        }
+        viewContext.putImageData(background, 0, 0);
+
+        const zBuffer = new Array(widthPx);
+        for (let screenX = 0; screenX < widthPx; screenX += 2) {
+          const camera = (2 * screenX) / widthPx - 1;
+          const rayX = direction[0] + plane.x * camera;
+          const rayY = direction[1] + plane.y * camera;
+          let cellX = Math.floor(posX);
+          let cellY = Math.floor(posY);
+          const deltaX = rayX === 0 ? 1e30 : Math.abs(1 / rayX);
+          const deltaY = rayY === 0 ? 1e30 : Math.abs(1 / rayY);
+          const stepX = rayX < 0 ? -1 : 1;
+          const stepY = rayY < 0 ? -1 : 1;
+          let sideX = (rayX < 0 ? posX - cellX : cellX + 1 - posX) * deltaX;
+          let sideY = (rayY < 0 ? posY - cellY : cellY + 1 - posY) * deltaY;
+          let side = 0;
+          let hit = false;
+          let distance = 18;
+          for (let step = 0; step < 32; step++) {
+            if (sideX < sideY) {
+              sideX += deltaX;
+              cellX += stepX;
+              side = 0;
+            } else {
+              sideY += deltaY;
+              cellY += stepY;
+              side = 1;
+            }
+            if (!inside(cellX, cellY) || walls.has(key(cellX, cellY))) {
+              distance = Math.max(0.1, side === 0 ? sideX - deltaX : sideY - deltaY);
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) {
+            zBuffer[screenX] = 18;
+            zBuffer[screenX + 1] = 18;
+            continue;
+          }
+          zBuffer[screenX] = distance;
+          zBuffer[screenX + 1] = distance;
+          const shelf = walls.has(key(cellX, cellY));
+          const objectHeight = shelf ? 2.05 : roomHeight;
+          const top = Math.max(0, horizon + (eyeHeight - objectHeight) * focal / distance);
+          const bottom = Math.min(heightPx, horizon + eyeHeight * focal / distance);
+          const wallX = side === 0 ? posY + distance * rayY : posX + distance * rayX;
+          const textureX = Math.min(255, Math.floor((wallX - Math.floor(wallX)) * 256));
+          let material = textures.wall;
+          if (shelf) {
+            const tile = key(cellX, cellY);
+            material = tile === "5,4" ? textures.kiosk : tile === "6,4" ? textures.endcap : textures.shelf;
+          } else if (cellY === 0 && cellX >= 3 && cellX <= 5) {
+            material = textures.storefront;
+          } else if (cellX === width - 1 && cellY === 4) {
+            material = textures.exit;
+          } else if (cellX === width - 1 && (cellY === 2 || cellY === 5)) {
+            material = cellY === 2 ? textures.rightPosterA : textures.rightPosterB;
+          }
+          const lighting = Math.max(0.34, Math.min(1, 0.94 - distance * 0.075 - (side ? 0.13 : 0)));
+          viewContext.save();
+          viewContext.beginPath();
+          viewContext.rect(screenX, top, 2, Math.max(0, bottom - top));
+          viewContext.clip();
+          viewContext.filter = "brightness(" + lighting.toFixed(2) + ")";
+          viewContext.drawImage(material, textureX, 0, 1, 256, screenX, top, 2, bottom - top);
+          viewContext.filter = "none";
+          const fog = 1 - Math.exp(-distance * distance * 0.0024);
+          if (fog > 0.02) {
+            viewContext.fillStyle = "rgba(13,20,29," + fog.toFixed(3) + ")";
+            viewContext.fillRect(screenX, top, 2, bottom - top);
+          }
+          viewContext.restore();
+        }
+
+        const right = { x: -direction[1], y: direction[0] };
+        const billboards = [];
+        rivals.forEach(function (rival) {
+          billboards.push({ x: rival.x + 0.5, y: rival.y + 0.5, label: rival.name, type: "rival", hp: rival.hp, color: "#47789a" });
+        });
+        puzzles.forEach(function (puzzle, index) {
+          billboards.push({
+            x: puzzle.x + 0.5, y: puzzle.y + 0.5,
+            label: solved[index] ? "CLUE ✓" : "CLUE " + (index + 1),
+            type: "terminal", color: solved[index] ? "#36ebff" : "#d7ff70"
+          });
+        });
+        billboards.push({ x: 8.5, y: 6.5, label: "LAST COPY", type: "display", color: "#36ebff" });
+        billboards.push({ x: 1.5, y: 1.5, label: medkitUsed ? "SUPPLIES" : "FIRST AID", type: "terminal", color: "#a77cff" });
+        billboards.push({ x: 2.5, y: 4.5, type: "banner", poster: posterAssets[2].canvas });
+        billboards.push({ x: 5.5, y: 3.5, type: "banner", poster: posterAssets[0].canvas });
+        billboards.push({ x: 7.5, y: 5.5, type: "banner", poster: posterAssets[1].canvas });
+        billboards.push({ x: 8.45, y: 2.5, type: "wall-poster", poster: posterAssets[0].canvas });
+        billboards.push({ x: 8.45, y: 5.5, type: "wall-poster", poster: posterAssets[3].canvas });
+        billboards.sort(function (a, b) {
+          const da = (a.x - posX) * direction[0] + (a.y - posY) * direction[1];
+          const db = (b.x - posX) * direction[0] + (b.y - posY) * direction[1];
+          return db - da;
+        });
+        billboards.forEach(function (item) {
+          const dx = item.x - posX;
+          const dy = item.y - posY;
+          const depth = dx * direction[0] + dy * direction[1];
+          if (depth <= 0.2) return;
+          const lateral = dx * right.x + dy * right.y;
+          const centerX = widthPx / 2 + (lateral * focal) / depth;
+          const centerColumn = Math.max(0, Math.min(widthPx - 1, Math.round(centerX)));
+          if (depth > zBuffer[centerColumn]) return;
+          const isBanner = item.type === "banner";
+          const isPoster = item.type === "wall-poster";
+          const posterAspect = item.poster ? item.poster.width / item.poster.height : 1;
+          const worldHeight = isBanner ? 0.62 : isPoster ? 0.92 : item.type === "rival" ? 1.68 : 1.12;
+          const worldWidth = isBanner || isPoster ? worldHeight * posterAspect : item.type === "rival" ? 0.55 : 0.78;
+          const centerHeight = isBanner ? 2.05 : isPoster ? 1.82 : item.type === "rival" ? 0.84 : 0.56;
+          const spriteHeight = Math.min(heightPx * 0.72, worldHeight * focal / depth);
+          const spriteWidth = Math.min(widthPx * 0.25, worldWidth * focal / depth);
+          const spriteTop = horizon + (eyeHeight - centerHeight - worldHeight / 2) * focal / depth;
+          const spriteBottom = horizon + (eyeHeight - centerHeight + worldHeight / 2) * focal / depth;
+          if (item.type === "rival") {
+            const baseY = spriteBottom;
+            viewContext.fillStyle = "#d1a17f";
+            viewContext.beginPath();
+            viewContext.ellipse(centerX, baseY - spriteHeight * 0.88, spriteWidth * 0.14, spriteHeight * 0.11, 0, 0, Math.PI * 2);
+            viewContext.fill();
+            viewContext.fillStyle = item.color;
+            viewContext.beginPath();
+            viewContext.roundRect(centerX - spriteWidth * 0.25, baseY - spriteHeight * 0.74, spriteWidth * 0.5, spriteHeight * 0.47, 5);
+            viewContext.fill();
+            viewContext.strokeStyle = "#282b2e";
+            viewContext.lineWidth = Math.max(2, spriteWidth * 0.08);
+            viewContext.beginPath();
+            viewContext.moveTo(centerX - spriteWidth * 0.12, baseY - spriteHeight * 0.27);
+            viewContext.lineTo(centerX - spriteWidth * 0.16, baseY);
+            viewContext.moveTo(centerX + spriteWidth * 0.12, baseY - spriteHeight * 0.27);
+            viewContext.lineTo(centerX + spriteWidth * 0.16, baseY);
+            viewContext.stroke();
+            viewContext.fillStyle = "#f4eaff";
+            viewContext.font = "bold 11px Segoe UI, sans-serif";
+            viewContext.textAlign = "center";
+            viewContext.fillText(item.label.toUpperCase(), centerX, spriteTop - 7);
+          } else if (isBanner || isPoster) {
+            if (isBanner) {
+              const ceilingY = horizon + (eyeHeight - roomHeight) * focal / depth;
+              viewContext.strokeStyle = "#667078";
+              viewContext.lineWidth = 1;
+              viewContext.beginPath();
+              viewContext.moveTo(centerX, ceilingY);
+              viewContext.lineTo(centerX, spriteTop);
+              viewContext.stroke();
+            }
+            viewContext.save();
+            viewContext.shadowColor = "#36ebff";
+            viewContext.shadowBlur = 8;
+            viewContext.fillStyle = "#171b20";
+            viewContext.fillRect(centerX - spriteWidth / 2 - 3, spriteTop - 3, spriteWidth + 6, spriteHeight + 6);
+            viewContext.drawImage(item.poster, centerX - spriteWidth / 2, spriteTop, spriteWidth, spriteHeight);
+            viewContext.strokeStyle = isBanner ? "#6a7072" : "#b1a99a";
+            viewContext.lineWidth = isBanner ? 2 : 4;
+            viewContext.strokeRect(centerX - spriteWidth / 2, spriteTop, spriteWidth, spriteHeight);
+            viewContext.restore();
+          } else {
+            viewContext.fillStyle = "#242b2e";
+            viewContext.fillRect(centerX - spriteWidth / 2, spriteTop, spriteWidth, spriteHeight);
+            viewContext.fillStyle = item.type === "terminal" ? "#11222b" : "#171a1e";
+            viewContext.fillRect(centerX - spriteWidth * 0.41, spriteTop + spriteHeight * 0.08, spriteWidth * 0.82, spriteHeight * 0.6);
+            viewContext.strokeStyle = item.color;
+            viewContext.lineWidth = 2;
+            viewContext.strokeRect(centerX - spriteWidth * 0.41, spriteTop + spriteHeight * 0.08, spriteWidth * 0.82, spriteHeight * 0.6);
+            viewContext.fillStyle = item.color;
+            viewContext.font = "bold 11px Segoe UI, sans-serif";
+            viewContext.textAlign = "center";
+            viewContext.fillText(item.label, centerX, spriteTop + spriteHeight * 0.42);
+            viewContext.fillStyle = "#747e80";
+            viewContext.fillRect(centerX - spriteWidth * 0.32, spriteTop + spriteHeight * 0.71, spriteWidth * 0.64, spriteHeight * 0.07);
+          }
+        });
+        viewContext.shadowBlur = 0;
+        viewContext.fillStyle = "#e8e7df";
+        viewContext.font = "bold 10px Segoe UI, sans-serif";
+        viewContext.textAlign = "left";
+        viewContext.fillText("VICE CITY GAMES  //  MIDNIGHT RELEASE", 18, heightPx - 18);
+        const directions = ["N", "E", "S", "W"];
+        document.getElementById("view-location").textContent =
+          "SECTOR " + player.x + "-" + player.y + " · " + directions[player.facing];
+      }
+
+      async function loadPuzzles() {
+        const response = await fetch("data/riddles.json");
+        if (!response.ok) throw new Error("Request failed with status " + response.status);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.riddles) || data.riddles.length !== 5) {
+          throw new Error("Expected exactly five riddles in data/riddles.json.");
+        }
+        const allowedStats = ["health", "attack_damage", "position"];
+        return data.riddles.map(function (riddle, index) {
+          const validEffects = riddle && riddle.penalty && Array.isArray(riddle.penalty.effects) &&
+            riddle.penalty.effects.every(function (effect) {
+              return effect && allowedStats.indexOf(effect.stat) >= 0 && Number.isFinite(effect.amount);
+            });
+          if (!riddle || !riddle.penalty || typeof riddle.title !== "string" ||
+            riddle.location !== puzzleLocations[index] || typeof riddle.prompt !== "string" ||
+            !Array.isArray(riddle.options) || riddle.options.length < 2 ||
+            typeof riddle.answer !== "string" || riddle.options.indexOf(riddle.answer) < 0 ||
+            typeof riddle.penalty.message !== "string" || !validEffects) {
+            throw new Error("Invalid riddle data at item " + (index + 1) + ".");
+          }
+          const coordinates = puzzleCoordinates[riddle.location];
+          return {
+            x: coordinates.x,
+            y: coordinates.y,
+            name: riddle.title,
+            location: riddle.location,
+            question: riddle.prompt,
+            answers: riddle.options,
+            correct: riddle.options.indexOf(riddle.answer),
+            penalty: riddle.penalty
+          };
+        });
+      }
+
+      function nextPuzzleIndex() {
+        return solved.findIndex(function (isSolved) { return !isSolved; });
+      }
+
+      function updateObjective() {
+        if (!puzzles) return;
+        const cluesLeft = solved.filter(function (isSolved) { return !isSolved; }).length;
+        if (cluesLeft === 0 && rivals.length === 0) {
+          objective.textContent = "All clear! Head to checkout on the southeast side and claim the last GTA VI copy.";
+        } else if (cluesLeft === 0) {
+          objective.textContent = "All five clues are yours. Send the remaining " + rivals.length + " rival" +
+            (rivals.length === 1 ? "" : "s") + " home, then head to checkout.";
+        } else {
+          objective.textContent = "Solve " + cluesLeft + " more floor puzzle" + (cluesLeft === 1 ? "" : "s") +
+            " and send " + rivals.length + " rival" + (rivals.length === 1 ? "" : "s") +
+            " home. Then head to checkout for the last GTA VI copy.";
+        }
+      }
+
+      function nextRivalStep(rival) {
+        const queue = [{ x: rival.x, y: rival.y, firstStep: null }];
+        const visited = new Set([key(rival.x, rival.y)]);
+        const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+        for (let index = 0; index < queue.length; index++) {
+          const current = queue[index];
+          for (let direction = 0; direction < directions.length; direction++) {
+            const x = current.x + directions[direction][0];
+            const y = current.y + directions[direction][1];
+            const spotKey = key(x, y);
+            if (!passable(x, y) || visited.has(spotKey) ||
+              rivals.some(function (other) { return other !== rival && other.x === x && other.y === y; })) continue;
+            const firstStep = current.firstStep || { x: x, y: y };
+            if (Math.abs(x - player.x) + Math.abs(y - player.y) === 1) return firstStep;
+            visited.add(spotKey);
+            queue.push({ x: x, y: y, firstStep: firstStep });
+          }
+        }
+        return null;
+      }
+
+      function addLog(text) {
+        logItems.unshift(text);
+        logItems = logItems.slice(0, 4);
+        const log = document.getElementById("log");
+        log.replaceChildren();
+        logItems.forEach(function (item) {
+          const entry = document.createElement("li");
+          entry.textContent = item;
+          log.appendChild(entry);
+        });
+      }
+
+      function draw() {
+        if (!puzzles) return;
+        map.replaceChildren();
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const tile = document.createElement("button");
+            const tileKey = key(x, y);
+            let label = "Floor";
+            let mark = "";
+            let className = "tile";
+            const puzzleIndex = puzzles.findIndex(function (puzzle) { return puzzle.x === x && puzzle.y === y; });
+            const rival = rivals.find(function (item) { return item.x === x && item.y === y; });
+            if (walls.has(tileKey)) {
+              className += " shelf";
+              mark = "▰";
+              label = "Shelf";
+              tile.disabled = true;
+            } else if (player.x === x && player.y === y) {
+              className += " player";
+              mark = "●";
+              label = "You";
+            } else if (rival) {
+              className += " enemy";
+              mark = "▲";
+              label = rival.name + ", " + rival.hp + " hits remaining";
+            } else if (puzzleIndex >= 0) {
+              className += solved[puzzleIndex] ? " puzzle done" : " puzzle";
+              mark = solved[puzzleIndex] ? "✓" : "◆";
+              label = puzzles[puzzleIndex].name + (solved[puzzleIndex] ? ", solved" : ", puzzle");
+            } else if (x === 8 && y === 6) {
+              className += " checkout";
+              mark = "▣";
+              label = "Checkout, last GTA VI copy";
+            } else if (x === 1 && y === 1) {
+              className += " medkit";
+              mark = medkitUsed ? "·" : "+";
+              label = medkitUsed ? "Empty first-aid kit" : "First-aid kit, restores 20 health";
+            } else if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+              className += " wall";
+              label = "Store wall";
+              tile.disabled = true;
+            }
+            tile.className = className;
+            tile.type = "button";
+            tile.setAttribute("role", "gridcell");
+            tile.setAttribute("aria-label", label);
+            tile.title = label;
+            if (mark) {
+              const glyph = document.createElement("span");
+              glyph.className = "mark";
+              glyph.textContent = mark;
+              tile.appendChild(glyph);
+            }
+            if (rival) {
+              const hp = document.createElement("span");
+              hp.className = "number";
+              hp.textContent = String(rival.hp);
+              tile.appendChild(hp);
+            }
+            tile.addEventListener("click", function () { move(x - player.x, y - player.y, true); });
+            map.appendChild(tile);
+          }
+        }
+        document.getElementById("health").textContent = player.health + " / " + player.maxHealth;
+        document.getElementById("clues").textContent = solved.filter(Boolean).length + " / 5";
+        document.getElementById("rivals-left").textContent = String(rivals.length);
+        document.getElementById("attack-damage").textContent = String(player.attack_damage);
+        document.getElementById("position").textContent = String(player.position);
+        updateObjective();
+        renderView();
+      }
+
+      function showPuzzle(index) {
+        selectedPuzzle = index;
+        const puzzle = puzzles[index];
+        puzzleTitle.textContent = puzzle.name + " · " + puzzle.location;
+        question.textContent = puzzle.question.replace(/\[player\.name\]/g, player.name);
+        puzzleHint.textContent = "Choose an answer to continue toward checkout.";
+        choices.replaceChildren();
+        puzzle.answers.forEach(function (answer, answerIndex) {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.type = "button";
+          button.textContent = answer;
+          button.addEventListener("click", function () { answerPuzzle(answerIndex); });
+          choices.appendChild(button);
+        });
+      }
+
+      function resetPuzzleCard() {
+        selectedPuzzle = -1;
+        puzzleTitle.textContent = "Puzzle station";
+        question.textContent = "Move onto a glowing ◆ tile, then interact to inspect its puzzle.";
+        puzzleHint.textContent = "Solve all five puzzles and clear the rivals before checking out.";
+        choices.replaceChildren();
+      }
+
+      function endGame(won) {
+        gameOver = true;
+        document.getElementById("result-title").textContent = won ? "The last copy is yours!" : "Launch night is over.";
+        document.getElementById("result-text").textContent = won
+          ? "You solved all five puzzles, sent the rivals packing, and made it to the register. Enjoy the game!"
+          : "The rivals got the better of you this time. Take a breath and try a different route.";
+        overlay.hidden = false;
+        document.getElementById("restart").focus();
+      }
+
+      function answerPuzzle(answerIndex) {
+        if (!puzzles || gameOver || selectedPuzzle < 0 || solved[selectedPuzzle]) return;
+        const puzzle = puzzles[selectedPuzzle];
+        if (answerIndex === puzzle.correct) {
+          solved[selectedPuzzle] = true;
+          player.position += 1;
+          addLog("Solved: " + puzzle.name + ".");
+          setMessage("Nice work. One more clue toward that last copy.");
+          resetPuzzleCard();
+          draw();
+          if (puzzle.location === "Checkout Counter") {
+            if (rivals.length === 0) {
+              endGame(true);
+            } else {
+              setMessage("Final riddle solved. Clear the remaining rivals before claiming the copy.");
+            }
+          }
+        } else {
+          const penaltyMessage = puzzle.penalty.message.replace(/\[player\.name\]/g, player.name);
+          puzzle.penalty.effects.forEach(function (effect) {
+            player[effect.stat] += effect.amount;
+          });
+          setMessage(penaltyMessage);
+          addLog("Wrong answer at " + puzzle.name + ". " + penaltyMessage);
+          draw();
+          if (player.health <= 0) {
+            endGame(false);
+            return;
+          }
+          takeTurn();
+        }
+      }
+
+      function move(dx, dy, faceMove) {
+        if (!puzzles) return;
+        if (gameOver) return;
+        if (Math.abs(dx) + Math.abs(dy) !== 1) {
+          setMessage("Move one tile at a time.");
+          return;
+        }
+        const x = player.x + dx;
+        const y = player.y + dy;
+        if (!passable(x, y)) {
+          setMessage("A shelf is in the way. Find an open aisle.");
+          return;
+        }
+        const blockingRival = rivals.find(function (rival) { return rival.x === x && rival.y === y; });
+        if (blockingRival) {
+          setMessage(blockingRival.name + " is blocking the aisle. Get beside them and shove them out of the race.");
+          return;
+        }
+        if (faceMove) {
+          player.facing = dx === 1 ? 1 : dx === -1 ? 3 : dy === 1 ? 2 : 0;
+        }
+        player.x = x;
+        player.y = y;
+        if (x === 1 && y === 1 && !medkitUsed) {
+          medkitUsed = true;
+          player.health = Math.min(player.maxHealth, player.health + 20);
+          addLog("Found a first-aid kit. +20 health.");
+          setMessage("A first-aid kit! You feel ready for the rush.");
+        } else {
+          const station = puzzles.findIndex(function (puzzle) { return puzzle.x === x && puzzle.y === y; });
+          const next = nextPuzzleIndex();
+          if (station >= 0 && !solved[station] && station === next) {
+            showPuzzle(station);
+            setMessage("You found " + puzzles[station].location + ". Solve this riddle to continue.");
+          } else if (station >= 0 && !solved[station] && station > next) {
+            setMessage("First solve " + puzzles[next].name + " at " + puzzles[next].location + ".");
+          } else if (x === 8 && y === 6) {
+            const remaining = solved.filter(Boolean).length;
+            if (remaining < puzzles.length) {
+              setMessage("The cashier needs all five clues. " + (puzzles.length - remaining) + " still to go.");
+            } else if (rivals.length) {
+              setMessage("The cashier holds the copy. Clear the last " + rivals.length + " rival" + (rivals.length === 1 ? "" : "s") + " first.");
+            } else {
+              draw();
+              endGame(true);
+              return;
+            }
+          } else {
+            setMessage("Keep moving. The checkout is on the southeast side.");
+          }
+        }
+        takeTurn();
+      }
+
+      function moveFirstPerson(action) {
+        const facing = player.facing;
+        const direction = action === "forward" ? facing
+          : action === "backward" ? (facing + 2) % 4
+            : action === "left" ? (facing + 3) % 4 : (facing + 1) % 4;
+        const delta = [[0, -1], [1, 0], [0, 1], [-1, 0]][direction];
+        move(delta[0], delta[1]);
+      }
+
+      function turnPlayer(amount) {
+        if (!player || gameOver) return;
+        player.facing = (player.facing + amount + 4) % 4;
+        renderView();
+      }
+
+      function takeTurn() {
+        rivals.forEach(function (rival) {
+          const distance = Math.abs(rival.x - player.x) + Math.abs(rival.y - player.y);
+          if (distance === 1) {
+            player.health = Math.max(0, player.health - 10);
+            addLog(rival.name + " shoved you. -10 health.");
+            return;
+          }
+          const nextStep = nextRivalStep(rival);
+          if (nextStep) {
+            rival.x = nextStep.x;
+            rival.y = nextStep.y;
+          }
+        });
+        draw();
+        if (player.health <= 0) {
+          endGame(false);
+          return;
+        }
+        if (player.x === 8 && player.y === 6 && solved.every(Boolean) && rivals.length === 0) {
+          endGame(true);
+        }
+      }
+
+      function interact() {
+        if (!puzzles) return;
+        if (gameOver) return;
+        const station = puzzles.findIndex(function (puzzle) { return puzzle.x === player.x && puzzle.y === player.y; });
+        const next = nextPuzzleIndex();
+        if (station >= 0 && station === next) {
+          showPuzzle(station);
+          setMessage("Solve " + puzzles[station].name + " to continue toward checkout.");
+          return;
+        }
+        setMessage(next >= 0
+          ? "Progress through the riddles in order, starting at " + puzzles[next].location + "."
+          : "All five riddles are solved. Head to checkout for the last copy.");
+      }
+
+      function attack() {
+        if (!puzzles) return;
+        if (gameOver) return;
+        const target = rivals.find(function (rival) {
+          return Math.abs(rival.x - player.x) + Math.abs(rival.y - player.y) === 1;
+        });
+        if (!target) {
+          setMessage("Get next to a rival before shoving them away.");
+          return;
+        }
+        target.hp -= player.attack_damage;
+        if (target.hp <= 0) {
+          rivals = rivals.filter(function (rival) { return rival !== target; });
+          addLog(target.name + " gave up the race.");
+          setMessage(target.name + " is out of the race!");
+        } else {
+          addLog("Shoved " + target.name + " for " + player.attack_damage + " damage.");
+          setMessage(target.name + " staggers back with " + target.hp + " health remaining.");
+        }
+        takeTurn();
+      }
+
+      function restart() {
+        if (!puzzles) return;
+        player = { name: "Shopper", x: 1, y: 6, facing: 0, health: 100, maxHealth: 100, attack_damage: 10, position: 0 };
+        rivals = initialRivals.map(function (rival) { return Object.assign({}, rival); });
+        solved = puzzles.map(function () { return false; });
+        medkitUsed = false;
+        gameOver = false;
+        logItems = [];
+        overlay.hidden = true;
+        setMessage("Doors are open. Make your move.");
+        resetPuzzleCard();
+        addLog("The doors just opened. Good luck out there.");
+        draw();
+      }
+
+      document.querySelectorAll("[data-move]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const delta = button.dataset.move.split(",").map(Number);
+          move(delta[0], delta[1], true);
+        });
+      });
+      document.querySelectorAll("[data-fps]").forEach(function (button) {
+        button.addEventListener("click", function () { moveFirstPerson(button.dataset.fps); });
+      });
+      document.querySelectorAll("[data-turn]").forEach(function (button) {
+        button.addEventListener("click", function () { turnPlayer(Number(button.dataset.turn)); });
+      });
+      document.getElementById("interact").addEventListener("click", interact);
+      document.getElementById("attack").addEventListener("click", attack);
+      document.getElementById("restart").addEventListener("click", restart);
+      view.addEventListener("click", function () {
+        if (view.requestPointerLock) view.requestPointerLock();
+      });
+      document.addEventListener("mousemove", function (event) {
+        if (document.pointerLockElement === view) {
+          mouseLook += event.movementX;
+          while (Math.abs(mouseLook) >= 60) {
+            const direction = mouseLook > 0 ? 1 : -1;
+            turnPlayer(direction);
+            mouseLook -= direction * 60;
+          }
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.repeat) return;
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
+        const keyName = event.key.toLowerCase();
+        const movement = { w: "forward", arrowup: "forward", s: "backward", arrowdown: "backward", a: "left", d: "right" };
+        if (movement[keyName]) {
+          event.preventDefault();
+          moveFirstPerson(movement[keyName]);
+        } else if (keyName === "arrowleft") {
+          event.preventDefault();
+          turnPlayer(-1);
+        } else if (keyName === "arrowright") {
+          event.preventDefault();
+          turnPlayer(1);
+        } else if (event.key.toLowerCase() === "e") {
+          interact();
+        } else if (event.key === " ") {
+          event.preventDefault();
+          attack();
+        }
+      });
+
+      loadPosterImages();
+      setMessage("Loading riddles…");
+      loadPuzzles().then(function (loadedPuzzles) {
+        puzzles = loadedPuzzles;
+        restart();
+      }).catch(function (error) {
+        setMessage("Could not load the riddles: " + error.message + " Run the game from a local web server.");
+        addLog("Riddle loading failed: " + error.message);
+      });
+    }());
+  </script>
+</body>
+</html>
